@@ -17,6 +17,7 @@ class ApiClient {
 
     if (token.isNotEmpty) {
       headers['Authorization'] = 'Bearer $token';
+      headers['X-Auth-Token'] = token;
     }
 
     if (customHeaders != null) {

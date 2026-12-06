@@ -45,7 +45,14 @@ class _LoginAuthScreenState extends State<LoginAuthScreen> {
     setState(() => _isLoading = false);
 
     if (result['success'] == true) {
-      context.go('/admin/dashboard');
+      final role = authService.role;
+      if (role == 'owner') {
+        context.go('/owner/dashboard');
+      } else if (role == 'treasurer') {
+        context.go('/treasurer/dashboard');
+      } else {
+        context.go('/admin/dashboard');
+      }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(

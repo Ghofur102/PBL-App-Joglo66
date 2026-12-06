@@ -79,7 +79,7 @@ class _CustomBottomNavPageState extends State<CustomBottomNavPage> {
     return 0;
   }
 
-  void _onItemTapped(int index, BuildContext context) {
+  Future<void> _onItemTapped(int index, BuildContext context) async {
     final bool isWorker = widget.currentRole == 'worker';
 
     if (isWorker) {
@@ -96,8 +96,10 @@ class _CustomBottomNavPageState extends State<CustomBottomNavPage> {
       if (index == 0) {
         context.go('/${widget.currentRole}/dashboard');
       } else if (index == 4) {
-        authService.logout();
-        context.go('/login');
+        await authService.logout();
+        if (context.mounted) {
+          context.go('/login');
+        }
       }
     }
   }

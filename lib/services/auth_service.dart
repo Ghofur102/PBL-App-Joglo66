@@ -97,6 +97,7 @@ class AuthService extends ChangeNotifier {
         url,
         headers: {
           'Authorization': 'Bearer $token',
+          'X-Auth-Token': token,
           'Accept': 'application/json',
         },
       ).timeout(const Duration(seconds: 15));
@@ -119,18 +120,20 @@ class AuthService extends ChangeNotifier {
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
+    final savedRole = prefs.getString('user_role') ?? _role;
 
-    if (token != null) {
+    if (token != null && token.isNotEmpty) {
       try {
-        final String apiUrl = ApiEndpoints.logout;
+        final String apiUrl = ApiEndpoints.logoutForRole(savedRole);
         await http.post(
           Uri.parse(apiUrl),
           headers: {
             'Accept': 'application/json',
             'Authorization': 'Bearer $token',
+            'X-Auth-Token': token,
             'Content-Type': 'application/json',
           },
-        );
+        ).timeout(const Duration(seconds: 10));
       } catch (_) {}
     }
 

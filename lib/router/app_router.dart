@@ -40,7 +40,7 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<NavigatorState> _shellNavigatorKey =
     GlobalKey<NavigatorState>();
 
-const List<String> _adminWorkerRoles = ['worker'];
+const List<String> _adminWorkerRoles = ['worker', 'admin'];
 const List<String> _allManagementRoles = ['owner', 'treasurer', 'worker'];
 
 final GoRouter appRouter = (() {

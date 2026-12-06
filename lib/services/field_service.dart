@@ -1,9 +1,45 @@
 import 'dart:convert';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:pbl_app_joglo66/constants/api_endpoints.dart';
 import 'package:pbl_app_joglo66/services/api_client.dart';
 
 class FieldService {
+  static Future<void> _attachImageFile(
+    http.MultipartRequest request, {
+    String? imagePath,
+    Uint8List? imageBytes,
+    String? imageFileName,
+  }) async {
+    if (imageBytes != null && imageBytes.isNotEmpty) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          imageBytes,
+          filename: imageFileName ?? 'upload.jpg',
+        ),
+      );
+      return;
+    }
+
+    if (!kIsWeb && imagePath != null && imagePath.isNotEmpty) {
+      try {
+        final XFile source = XFile(imagePath);
+        final Uint8List bytes = await source.readAsBytes();
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            'image',
+            bytes,
+            filename: imageFileName ?? source.name,
+          ),
+        );
+      } catch (_) {
+        // Ignore path-based fallback if the current platform does not expose a usable file path.
+      }
+    }
+  }
   static Future<List<dynamic>> fetchListField({
     String? search,
     int? limit,
@@ -63,6 +99,8 @@ class FieldService {
     String? description,
     String? category,
     String? imagePath,
+    Uint8List? imageBytes,
+    String? imageFileName,
     List<Map<String, dynamic>>? pricingRules,
   }) async {
     try {
@@ -80,11 +118,12 @@ class FieldService {
         request.fields['pricing_rules'] = json.encode(pricingRules);
       }
 
-      if (imagePath != null && imagePath.isNotEmpty) {
-        request.files.add(
-          await http.MultipartFile.fromPath('image', imagePath),
-        );
-      }
+      await _attachImageFile(
+        request,
+        imagePath: imagePath,
+        imageBytes: imageBytes,
+        imageFileName: imageFileName,
+      );
 
       final response = await ApiClient.sendMultipart(request);
       final jsonData = json.decode(response.body);

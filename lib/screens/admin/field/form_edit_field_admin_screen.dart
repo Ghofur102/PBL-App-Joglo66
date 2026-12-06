@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -25,7 +25,8 @@ class _FormEditFieldAdminScreenState extends State<FormEditFieldAdminScreen> {
 
   bool _isLoading = true;
   bool _isSaving = false;
-  File? _selectedImage;
+  XFile? _selectedImage;
+  Uint8List? _selectedImageBytes;
   String? _existingImageUrl;
   List<Map<String, dynamic>> _pricingRules = [];
 
@@ -167,8 +168,10 @@ class _FormEditFieldAdminScreenState extends State<FormEditFieldAdminScreen> {
         imageQuality: 80,
       );
       if (image != null && mounted) {
+        final Uint8List bytes = await image.readAsBytes();
         setState(() {
-          _selectedImage = File(image.path);
+          _selectedImage = image;
+          _selectedImageBytes = bytes;
         });
       }
     } catch (_) {
@@ -201,6 +204,8 @@ class _FormEditFieldAdminScreenState extends State<FormEditFieldAdminScreen> {
         category: _categoryController.text,
         pricingRules: _pricingRules,
         imagePath: _selectedImage?.path,
+        imageBytes: _selectedImageBytes,
+        imageFileName: _selectedImage?.name,
       );
 
       if (mounted) {
@@ -397,8 +402,8 @@ class _FormEditFieldAdminScreenState extends State<FormEditFieldAdminScreen> {
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: _selectedImage != null
-                              ? Image.file(_selectedImage!, fit: BoxFit.cover)
+                          child: _selectedImageBytes != null
+                              ? Image.memory(_selectedImageBytes!, fit: BoxFit.cover)
                               : (_existingImageUrl != null &&
                                       _existingImageUrl!.isNotEmpty)
                                   ? Image.network(_existingImageUrl!, fit: BoxFit.cover)

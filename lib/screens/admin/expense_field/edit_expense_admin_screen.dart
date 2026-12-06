@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -27,7 +27,8 @@ class _EditExpenseAdminScreenState extends State<EditExpenseAdminScreen> {
   late TextEditingController _noteController;
 
   final ImagePicker _picker = ImagePicker();
-  File? _selectedImage;
+  XFile? _selectedImage;
+  Uint8List? _selectedImageBytes;
   String? _selectedCategory;
   bool _isSaving = false;
   int _calculatedTotal = 0;
@@ -68,8 +69,10 @@ class _EditExpenseAdminScreenState extends State<EditExpenseAdminScreen> {
   Future<void> _pickImage() async {
     final XFile? image = await _picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
     if (image != null) {
+      final Uint8List bytes = await image.readAsBytes();
       setState(() {
-        _selectedImage = File(image.path);
+        _selectedImage = image;
+        _selectedImageBytes = bytes;
       });
     }
   }
@@ -113,6 +116,8 @@ class _EditExpenseAdminScreenState extends State<EditExpenseAdminScreen> {
         date: _dateController.text.trim(),
         note: _noteController.text.trim(),
         imagePath: _selectedImage?.path,
+        imageBytes: _selectedImageBytes,
+        imageFileName: _selectedImage?.name,
       );
 
       if (success && mounted) {
@@ -236,14 +241,14 @@ class _EditExpenseAdminScreenState extends State<EditExpenseAdminScreen> {
                   ),
                 ),
               ),
-              if (_selectedImage != null) ...[
+              if (_selectedImageBytes != null) ...[
                 const SizedBox(height: 12),
                 Container(
                   height: 160,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: AppThemeConstants.borderGrey),
-                    image: DecorationImage(image: FileImage(_selectedImage!), fit: BoxFit.cover),
+                    image: DecorationImage(image: MemoryImage(_selectedImageBytes!), fit: BoxFit.cover),
                   ),
                 ),
               ] else if (existingImage != null && existingImage.isNotEmpty) ...[

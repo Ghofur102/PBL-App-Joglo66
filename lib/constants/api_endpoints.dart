@@ -5,6 +5,13 @@ class ApiEndpoints {
 
   static String get login => '$baseUrl/api/login';
   static String get logout => '$baseUrl/api/admin/logout';
+  static String get ownerLogout => '$baseUrl/api/owner/logout';
+  static String get treasurerLogout => '$baseUrl/api/treasurer/logout';
+  static String logoutForRole(String role) {
+    if (role == 'owner') return ownerLogout;
+    if (role == 'treasurer') return treasurerLogout;
+    return logout;
+  }
   static String get profile => '$baseUrl/api/admin/profile';
   static String get activeBookings => '$baseUrl/api/admin/active-bookings';
   static String get rentAttribute => '$baseUrl/api/admin/rent-attribute';

@@ -1,9 +1,46 @@
 import 'dart:convert';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:pbl_app_joglo66/constants/api_endpoints.dart';
 import 'package:pbl_app_joglo66/services/api_client.dart';
 
 class ExpenseService {
+  static Future<void> _attachImageFile(
+    http.MultipartRequest request, {
+    String? imagePath,
+    Uint8List? imageBytes,
+    String? imageFileName,
+  }) async {
+    if (imageBytes != null && imageBytes.isNotEmpty) {
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'image',
+          imageBytes,
+          filename: imageFileName ?? 'upload.jpg',
+        ),
+      );
+      return;
+    }
+
+    if (!kIsWeb && imagePath != null && imagePath.isNotEmpty) {
+      try {
+        final XFile source = XFile(imagePath);
+        final Uint8List bytes = await source.readAsBytes();
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            'image',
+            bytes,
+            filename: imageFileName ?? source.name,
+          ),
+        );
+      } catch (_) {
+        // Ignore path-based fallback if the current platform does not expose a usable file path.
+      }
+    }
+  }
+
   static Future<List<dynamic>> getExpenses() async {
     try {
       final response = await ApiClient.get(Uri.parse(ApiEndpoints.listExpense));
@@ -40,6 +77,8 @@ class ExpenseService {
     required String date,
     required String note,
     String? imagePath,
+    Uint8List? imageBytes,
+    String? imageFileName,
   }) async {
     try {
       final url = Uri.parse(ApiEndpoints.createExpense);
@@ -52,9 +91,12 @@ class ExpenseService {
       request.fields['date'] = date;
       request.fields['note'] = note;
 
-      if (imagePath != null && imagePath.isNotEmpty) {
-        request.files.add(await http.MultipartFile.fromPath('image', imagePath));
-      }
+      await _attachImageFile(
+        request,
+        imagePath: imagePath,
+        imageBytes: imageBytes,
+        imageFileName: imageFileName,
+      );
 
       final response = await ApiClient.sendMultipart(request);
       return (response.statusCode == 200 || response.statusCode == 201);
@@ -72,6 +114,8 @@ class ExpenseService {
     required String date,
     required String note,
     String? imagePath,
+    Uint8List? imageBytes,
+    String? imageFileName,
   }) async {
     try {
       final url = Uri.parse('${ApiEndpoints.updateExpense}/$id');
@@ -84,9 +128,12 @@ class ExpenseService {
       request.fields['date'] = date;
       request.fields['note'] = note;
 
-      if (imagePath != null && imagePath.isNotEmpty) {
-        request.files.add(await http.MultipartFile.fromPath('image', imagePath));
-      }
+      await _attachImageFile(
+        request,
+        imagePath: imagePath,
+        imageBytes: imageBytes,
+        imageFileName: imageFileName,
+      );
 
       final response = await ApiClient.sendMultipart(request);
       return (response.statusCode == 200 || response.statusCode == 201);
