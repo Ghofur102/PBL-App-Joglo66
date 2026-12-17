@@ -12,20 +12,37 @@ class CurrencyUtil {
 
   static String toRupiah(dynamic amount) {
     if (amount == null) return 'Rp 0';
-    final int value = amount is int ? amount : int.tryParse(amount.toString()) ?? 0;
-    return _currencyFormatter.format(value);
+    final double value = amount is num
+        ? amount.toDouble()
+        : double.tryParse(amount.toString()) ?? 0;
+    if (value % 1 != 0) {
+      return NumberFormat.currency(
+        locale: 'id_ID',
+        symbol: 'Rp ',
+        decimalDigits: 2,
+      ).format(value);
+    }
+    return _currencyFormatter.format(value.toInt());
   }
 
   static String toDotFormat(dynamic amount) {
     if (amount == null) return '0';
-    final int value = amount is int ? amount : int.tryParse(amount.toString()) ?? 0;
-    return _dotFormatter.format(value);
+    final double value = amount is num
+        ? amount.toDouble()
+        : double.tryParse(amount.toString()) ?? 0;
+    if (value % 1 != 0) {
+      return NumberFormat('#,##0.00', 'id_ID').format(value);
+    }
+    return _dotFormatter.format(value.toInt());
   }
 }
 
 class CurrencyInputFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     if (newValue.selection.baseOffset == 0) {
       return newValue;
     }
