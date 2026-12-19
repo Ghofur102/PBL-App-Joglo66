@@ -12,12 +12,15 @@ class BookingService {
     try {
       final List<String> queryParams = [];
       if (fieldId != null) queryParams.add('field_id=$fieldId');
-      if (search != null && search.isNotEmpty)
+      if (search != null && search.isNotEmpty) {
         queryParams.add('search=$search');
-      if (startDate != null && startDate.isNotEmpty)
+      }
+      if (startDate != null && startDate.isNotEmpty) {
         queryParams.add('start_date=$startDate');
-      if (endDate != null && endDate.isNotEmpty)
+      }
+      if (endDate != null && endDate.isNotEmpty) {
         queryParams.add('end_date=$endDate');
+      }
 
       final String queryString = queryParams.isNotEmpty
           ? '?${queryParams.join('&')}'
