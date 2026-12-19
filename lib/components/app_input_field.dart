@@ -16,6 +16,7 @@ class AppInputField extends StatelessWidget {
   final bool obscureText;
   final Widget? suffixIcon;
   final int maxLines;
+  final int errorMaxLines;
 
   const AppInputField({
     super.key,
@@ -33,6 +34,7 @@ class AppInputField extends StatelessWidget {
     this.obscureText = false,
     this.suffixIcon,
     this.maxLines = 1,
+    this.errorMaxLines = 2,
   });
 
   @override
@@ -82,6 +84,7 @@ class AppInputField extends StatelessWidget {
             errorBorder: borderStyle.copyWith(
               borderSide: const BorderSide(color: AppThemeConstants.errorRed, width: 1),
             ),
+            errorMaxLines: errorMaxLines,
             contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           ),
         ),
