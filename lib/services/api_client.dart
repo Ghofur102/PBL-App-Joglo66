@@ -6,13 +6,16 @@ class ApiClient {
   static const int _timeoutSeconds = 30;
   static VoidCallback? onUnauthorized;
 
-  static Future<Map<String, String>> getHeaders(Map<String, String>? customHeaders) async {
+  static Future<Map<String, String>> getHeaders(
+    Map<String, String>? customHeaders, {
+    bool includeJsonContentType = true,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token') ?? '';
 
-    final headers = {
+    final headers = <String, String>{
       'Accept': 'application/json',
-      'Content-Type': 'application/json',
+      if (includeJsonContentType) 'Content-Type': 'application/json',
     };
 
     if (token.isNotEmpty) {
@@ -41,7 +44,10 @@ class ApiClient {
   }
 
   static Future<http.Response> sendMultipart(http.MultipartRequest request) async {
-    final mergedHeaders = await getHeaders(request.headers);
+    final mergedHeaders = await getHeaders(
+      request.headers,
+      includeJsonContentType: false,
+    );
     request.headers.addAll(mergedHeaders);
 
     final streamedResponse = await request.send().timeout(const Duration(seconds: _timeoutSeconds));

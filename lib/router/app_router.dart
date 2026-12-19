@@ -40,8 +40,13 @@ final GlobalKey<NavigatorState> _rootNavigatorKey = GlobalKey<NavigatorState>();
 final GlobalKey<NavigatorState> _shellNavigatorKey =
     GlobalKey<NavigatorState>();
 
-const List<String> _adminWorkerRoles = ['worker'];
-const List<String> _allManagementRoles = ['owner', 'treasurer', 'worker'];
+const List<String> _adminWorkerRoles = ['admin', 'worker'];
+const List<String> _allManagementRoles = [
+  'owner',
+  'treasurer',
+  'admin',
+  'worker',
+];
 
 final GoRouter appRouter = (() {
   ApiClient.onUnauthorized = () => authService.logout();
