@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:pbl_app_joglo66/constants/api_endpoints.dart';
 import 'package:pbl_app_joglo66/services/field_service.dart';
 import 'package:pbl_app_joglo66/components/app_button.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
@@ -66,7 +66,7 @@ class _FieldDetailsAdminScreenState extends State<FieldDetailsAdminScreen> {
   }
 
   String _getFinalImageUrl() {
-    final String baseUrl = dotenv.env['API_BASE_URL'] ?? '';
+    final String baseUrl = ApiEndpoints.baseUrl;
     final String rawImageUrl = _fieldData?['image_url'] ?? '';
 
     if (rawImageUrl.isEmpty) {

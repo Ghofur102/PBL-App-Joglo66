@@ -69,6 +69,7 @@ class _ProfileAdminScreenState extends State<ProfileAdminScreen> {
     );
 
     if (confirm == true) {
+      if (!mounted) return;
       setState(() => _isLoading = true);
       try {
         await authService.logout();

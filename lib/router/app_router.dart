@@ -49,7 +49,7 @@ const List<String> _allManagementRoles = [
 ];
 
 final GoRouter appRouter = (() {
-  ApiClient.onUnauthorized = () => authService.logout();
+  ApiClient.onUnauthorized = authService.clearLocalSession;
   return GoRouter(
     navigatorKey: _rootNavigatorKey,
     initialLocation: '/login',

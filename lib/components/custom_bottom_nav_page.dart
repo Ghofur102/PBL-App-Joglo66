@@ -24,6 +24,7 @@ class _CustomBottomNavPageState extends State<CustomBottomNavPage> {
   int _affectedBookingCount = 0;
   int _unreadNotificationCount = 0;
   Timer? _pollingTimer;
+  bool _isLoggingOut = false;
 
   @override
   void initState() {
@@ -96,8 +97,33 @@ class _CustomBottomNavPageState extends State<CustomBottomNavPage> {
       if (index == 0) {
         context.go('/${widget.currentRole}/dashboard');
       } else if (index == 4) {
-        authService.logout();
+        _handleLogout();
+      }
+    }
+  }
+
+  Future<void> _handleLogout() async {
+    if (_isLoggingOut) return;
+    setState(() => _isLoggingOut = true);
+
+    try {
+      await authService.logout();
+      if (mounted) {
         context.go('/login');
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Gagal logout: $error'),
+            backgroundColor: AppThemeConstants.errorRed,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isLoggingOut = false);
       }
     }
   }

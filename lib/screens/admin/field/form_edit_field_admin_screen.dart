@@ -2,9 +2,9 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:pbl_app_joglo66/components/app_input_field.dart';
 import 'package:pbl_app_joglo66/components/app_button.dart';
+import 'package:pbl_app_joglo66/constants/api_endpoints.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
 import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/field_service.dart';
@@ -119,7 +119,7 @@ class _FormEditFieldAdminScreenState extends State<FormEditFieldAdminScreen> {
             if (rawImageUrl.startsWith('http')) {
               _existingImageUrl = rawImageUrl;
             } else {
-              final String baseUrl = dotenv.env['API_BASE_URL'] ?? '';
+              final String baseUrl = ApiEndpoints.baseUrl;
               _existingImageUrl = baseUrl.endsWith('/')
                   ? '$baseUrl$rawImageUrl'
                   : '$baseUrl/$rawImageUrl';

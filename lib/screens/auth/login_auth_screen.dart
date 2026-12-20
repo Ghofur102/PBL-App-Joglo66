@@ -39,22 +39,41 @@ class _LoginAuthScreenState extends State<LoginAuthScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
-    final result = await authService.login(_emailController.text.trim(), _passwordController.text);
+    Map<String, dynamic>? result;
+    Object? loginError;
+
+    try {
+      result = await authService.login(
+        _emailController.text.trim(),
+        _passwordController.text,
+      );
+    } catch (error) {
+      loginError = error;
+    } finally {
+      if (mounted) {
+        setState(() => _isLoading = false);
+      }
+    }
 
     if (!mounted) return;
-    setState(() => _isLoading = false);
 
-    if (result['success'] == true) {
+    if (loginError != null) {
+      _showLoginError(loginError.toString());
+    } else if (result?['success'] == true) {
       context.go('/admin/dashboard');
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(result['message']),
-          backgroundColor: AppThemeConstants.errorRed,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
+      _showLoginError(result?['message']?.toString() ?? 'Login gagal.');
     }
+  }
+
+  void _showLoginError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: AppThemeConstants.errorRed,
+        behavior: SnackBarBehavior.floating,
+      ),
+    );
   }
 
   @override

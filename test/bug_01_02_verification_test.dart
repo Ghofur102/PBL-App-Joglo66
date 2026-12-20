@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:pbl_app_joglo66/router/app_router.dart';
@@ -251,6 +252,15 @@ class _FakeHttpClient implements HttpClient {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+List<String>? _headerValues(Map<String, List<String>> headers, String name) {
+  for (final entry in headers.entries) {
+    if (entry.key.toLowerCase() == name.toLowerCase()) {
+      return entry.value;
+    }
+  }
+  return null;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -304,8 +314,10 @@ void main() {
     );
 
     test('appRouter registers admin routes with admin role access', () async {
-      SharedPreferences.setMockInitialValues({
+      FlutterSecureStorage.setMockInitialValues({
         'auth_token': 'dummy-token',
+      });
+      SharedPreferences.setMockInitialValues({
         'user_role': 'admin',
         'user_id': 1,
       });
@@ -325,7 +337,8 @@ void main() {
     test(
       'sendMultipart preserves multipart/form-data Content-Type and does not set application/json',
       () async {
-        SharedPreferences.setMockInitialValues({'auth_token': 'token-abc'});
+        FlutterSecureStorage.setMockInitialValues({'auth_token': 'token-abc'});
+        SharedPreferences.setMockInitialValues({});
         final fakeClient = _FakeHttpClient();
 
         await HttpOverrides.runZoned(() async {
@@ -348,18 +361,23 @@ void main() {
 
         expect(fakeClient.requests, hasLength(1));
         final sent = fakeClient.requests.single;
-        final contentType = sent.headers['content-type']?.join('; ') ?? '';
+        final contentType =
+            _headerValues(sent.headers, 'content-type')?.join('; ') ?? '';
         expect(contentType, startsWith('multipart/form-data; boundary='));
         expect(contentType, isNot(contains('application/json')));
-        expect(sent.headers['accept'], ['application/json']);
-        expect(sent.headers['authorization'], ['Bearer token-abc']);
+        expect(_headerValues(sent.headers, 'accept'), ['application/json']);
+        expect(
+          _headerValues(sent.headers, 'authorization'),
+          ['Bearer token-abc'],
+        );
       },
     );
 
     test(
       'regression: ApiClient.get and ApiClient.post still send application/json',
       () async {
-        SharedPreferences.setMockInitialValues({'auth_token': 'token-abc'});
+        FlutterSecureStorage.setMockInitialValues({'auth_token': 'token-abc'});
+        SharedPreferences.setMockInitialValues({});
         final fakeClient = _FakeHttpClient();
 
         await HttpOverrides.runZoned(() async {
@@ -376,10 +394,14 @@ void main() {
 
         expect(fakeClient.requests, hasLength(2));
         for (final req in fakeClient.requests) {
-          final contentType = req.headers['content-type']?.join('; ') ?? '';
+          final contentType =
+              _headerValues(req.headers, 'content-type')?.join('; ') ?? '';
           expect(contentType, contains('application/json'));
-          expect(req.headers['accept'], ['application/json']);
-          expect(req.headers['authorization'], ['Bearer token-abc']);
+          expect(_headerValues(req.headers, 'accept'), ['application/json']);
+          expect(
+            _headerValues(req.headers, 'authorization'),
+            ['Bearer token-abc'],
+          );
         }
       },
     );
