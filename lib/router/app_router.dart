@@ -331,37 +331,80 @@ final GoRouter appRouter = (() {
         path: '/admin/form-input-booking',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
-          final data = state.extra as Map<String, dynamic>? ?? {};
+          final extra = state.extra is Map<String, dynamic>
+              ? state.extra as Map<String, dynamic>
+              : null;
+          final bool isValid = extra != null &&
+              extra['nameField'] is String &&
+              extra['fieldId'] is int &&
+              extra['selectedDate'] is DateTime &&
+              extra['hours'] is String &&
+              extra['duration'] is int &&
+              extra['fieldPrice'] is int;
           return ProtectedRoute(
             allowedRoles: _adminWorkerRoles,
             currentRole: authService.role,
-            child: FormInputBookingAdminScreen(
-              nameField: data['nameField'] as String? ?? '-',
-              fieldId: data['fieldId'] as int? ?? 0,
-              selectedDate: data['selectedDate'],
-              hours: data['hours'] as String? ?? '',
-              duration: data['duration'] as int? ?? 1,
-              fieldPrice: data['fieldPrice'] as int? ?? 0,
-            ),
+            child: isValid
+                ? FormInputBookingAdminScreen(
+                    nameField: extra['nameField'] as String,
+                    fieldId: extra['fieldId'] as int,
+                    selectedDate: extra['selectedDate'] as DateTime,
+                    hours: extra['hours'] as String,
+                    duration: extra['duration'] as int,
+                    fieldPrice: extra['fieldPrice'] as int,
+                  )
+                : const _MissingRouteDataScreen(
+                    title: 'Data Slot Belum Dipilih',
+                    message:
+                        'Data lapangan dan jam bermain tidak ditemukan. Silakan pilih slot terlebih dahulu.',
+                    buttonLabel: 'Pilih Slot Lapangan',
+                    fallbackRoute: '/admin/check-availability',
+                  ),
           );
         },
       ),
       GoRoute(
         path: '/admin/payment-details',
+        parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>;
-          return PaymentDetailsAdminScreen(
-            nameField: extra['nameField'],
-            nameTenant: extra['nameTenant'],
-            selectedDate: extra['selectedDate'],
-            hours: extra['hours'],
-            duration: extra['duration'],
-            totalPrice: extra['totalPrice'],
-            downPaymentPrice: extra['downPaymentPrice'],
-            statusEarly: extra['statusEarly'],
-            bookingId: extra['bookingId'],
-            bookingDetailId: extra['bookingDetailId'],
-            paymentAmount: extra['paymentAmount'],
+          final extra = state.extra is Map<String, dynamic>
+              ? state.extra as Map<String, dynamic>
+              : null;
+          final bool isValid = extra != null &&
+              extra['nameField'] is String &&
+              extra['nameTenant'] is String &&
+              extra['selectedDate'] is DateTime &&
+              extra['hours'] is String &&
+              extra['duration'] is int &&
+              extra['totalPrice'] is int &&
+              extra['downPaymentPrice'] is int &&
+              extra['statusEarly'] is String &&
+              extra['bookingId'] is int &&
+              extra['paymentAmount'] is int;
+          return ProtectedRoute(
+            allowedRoles: _adminWorkerRoles,
+            currentRole: authService.role,
+            child: isValid
+                ? PaymentDetailsAdminScreen(
+                    nameField: extra['nameField'] as String,
+                    nameTenant: extra['nameTenant'] as String,
+                    selectedDate: extra['selectedDate'] as DateTime,
+                    hours: extra['hours'] as String,
+                    duration: extra['duration'] as int,
+                    totalPrice: extra['totalPrice'] as int,
+                    downPaymentPrice: extra['downPaymentPrice'] as int,
+                    statusEarly: extra['statusEarly'] as String,
+                    bookingId: extra['bookingId'] as int,
+                    bookingDetailId: extra['bookingDetailId'] as int?,
+                    paymentAmount: extra['paymentAmount'] as int,
+                  )
+                : const _MissingRouteDataScreen(
+                    title: 'Detail Pembayaran Tidak Tersedia',
+                    message:
+                        'Data booking untuk pembayaran tidak ditemukan. Silakan pilih booking dari daftar.',
+                    buttonLabel: 'Kembali ke Daftar Booking',
+                    fallbackRoute: '/admin/list-booking',
+                  ),
           );
         },
       ),
@@ -369,15 +412,20 @@ final GoRouter appRouter = (() {
         path: '/admin/payment-status',
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>? ?? {};
+          final extra = state.extra is Map<String, dynamic>
+              ? state.extra as Map<String, dynamic>
+              : null;
+          final bool? isSuccess = extra?['isSuccess'] as bool?;
+          final String? message = extra?['message'] as String?;
           return ProtectedRoute(
             allowedRoles: _adminWorkerRoles,
             currentRole: authService.role,
             child: SuccessfulPaymentAdminScreen(
-              isSuccess: extra['isSuccess'] as bool? ?? true,
-              message:
-                  extra['message'] as String? ??
-                  'Pembayaran berhasil dikonfirmasi.',
+              isSuccess: isSuccess,
+              message: message ??
+                  (isSuccess == true
+                      ? 'Pembayaran berhasil dikonfirmasi.'
+                      : 'Tidak ada data transaksi yang dapat diverifikasi. Silakan pilih transaksi dari daftar booking.'),
             ),
           );
         },
@@ -409,3 +457,77 @@ final GoRouter appRouter = (() {
     ],
   );
 })();
+
+class _MissingRouteDataScreen extends StatelessWidget {
+  final String title;
+  final String message;
+  final String buttonLabel;
+  final String fallbackRoute;
+
+  const _MissingRouteDataScreen({
+    required this.title,
+    required this.message,
+    required this.buttonLabel,
+    required this.fallbackRoute,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+        centerTitle: true,
+        automaticallyImplyLeading: false,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.info_outline_rounded,
+                size: 64,
+                color: Colors.blue,
+              ),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  color: Colors.black54,
+                  height: 1.5,
+                ),
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () => context.go(fallbackRoute),
+                  style: ElevatedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: Text(buttonLabel),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

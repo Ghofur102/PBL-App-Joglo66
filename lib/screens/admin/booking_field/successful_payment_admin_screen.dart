@@ -3,25 +3,41 @@ import 'package:go_router/go_router.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
 
 class SuccessfulPaymentAdminScreen extends StatelessWidget {
-  final bool isSuccess;
+  final bool? isSuccess;
   final String message;
 
   const SuccessfulPaymentAdminScreen({
     super.key,
-    this.isSuccess = true,
-    this.message = 'Pembayaran dari customer telah dikonfirmasi dengan sukses',
+    this.isSuccess,
+    this.message = 'Tidak ada data transaksi yang dapat diverifikasi.',
   });
 
   @override
   Widget build(BuildContext context) {
-    final Color stateColor = isSuccess ? AppThemeConstants.successGreen : AppThemeConstants.errorRed;
-    final Color containerBg = isSuccess ? AppThemeConstants.lightGreen : AppThemeConstants.lightRed;
-    final IconData statusIcon = isSuccess ? Icons.check_circle_rounded : Icons.cancel_rounded;
+    final bool? status = isSuccess;
+    final Color stateColor = status == null
+        ? AppThemeConstants.primaryBlue
+        : (status ? AppThemeConstants.successGreen : AppThemeConstants.errorRed);
+    final Color containerBg = status == null
+        ? AppThemeConstants.primaryBlue.withOpacity(0.1)
+        : (status ? AppThemeConstants.lightGreen : AppThemeConstants.lightRed);
+    final IconData statusIcon = status == null
+        ? Icons.info_outline_rounded
+        : (status ? Icons.check_circle_rounded : Icons.cancel_rounded);
+    final String appBarTitle = status == null
+        ? 'Status Pembayaran'
+        : (status ? 'Transaksi Sukses' : 'Transaksi Gagal');
+    final String headingText = status == null
+        ? 'Status Belum Tersedia'
+        : (status ? 'Pembayaran Berhasil!' : 'Pembayaran Gagal');
+    final String buttonText = status == null
+        ? 'Kembali ke Daftar Booking'
+        : (status ? 'Kembali ke Beranda' : 'Coba Ulangi Kembali');
 
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: Text(isSuccess ? 'Transaksi Sukses' : 'Transaksi Gagal', style: const TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(appBarTitle, style: const TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
         automaticallyImplyLeading: false,
       ),
@@ -38,7 +54,8 @@ class SuccessfulPaymentAdminScreen extends StatelessWidget {
             ),
             const SizedBox(height: 24),
             Text(
-              isSuccess ? 'Pembayaran Berhasil!' : 'Pembayaran Gagal',
+              headingText,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: AppThemeConstants.textPrimary),
             ),
             const SizedBox(height: 12),
@@ -57,14 +74,16 @@ class SuccessfulPaymentAdminScreen extends StatelessWidget {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 ),
                 onPressed: () {
-                  if (isSuccess) {
+                  if (status == null) {
+                    context.go('/admin/list-booking');
+                  } else if (status) {
                     context.go('/admin/dashboard');
                   } else {
                     context.pop();
                   }
                 },
                 child: Text(
-                  isSuccess ? 'Kembali ke Beranda' : 'Coba Ulangi Kembali',
+                  buttonText,
                   style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                 ),
               ),

@@ -1,3 +1,4 @@
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'booking_details_model.dart';
 import 'bookings_model.dart';
 
@@ -40,7 +41,7 @@ class Payment {
       paymentUrl: json['payment_url'] ?? '',
       paymentType: json['payment_type'] ?? '',
       method: json['method'] ?? 'transfer',
-      amount: int.tryParse(json['amount'].toString()) ?? 0,
+      amount: CurrencyUtil.parseIntAmount(json['amount']),
       status: json['status'] ?? 'pending',
       paidAt: json['paid_at'] != null ? DateTime.tryParse(json['paid_at']) : null,
       booking: json['booking'] != null ? Booking.fromJson(json['booking']) : null,

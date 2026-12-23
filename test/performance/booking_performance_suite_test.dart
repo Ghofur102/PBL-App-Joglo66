@@ -1,11 +1,7 @@
 import 'dart:convert';
-import 'dart:developer';
 import 'dart:io';
-import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -185,13 +181,6 @@ List<SlotModel> buildSlots(int count) {
   return slots;
 }
 
-double _p95(List<double> values) {
-  if (values.isEmpty) return 0;
-  final items = [...values]..sort();
-  final index = ((items.length * 0.95) - 1).round();
-  return items[index.clamp(0, items.length - 1)];
-}
-
 double _rssMegabytes() {
   if (!Platform.isAndroid &&
       !Platform.isIOS &&
@@ -207,6 +196,10 @@ void main() {
   group('TP-F-P01 - Slot list rendering performance', () {
     testWidgets('TC-F-P01-1: render 500 slots list under stable UI budget', (WidgetTester tester) async {
       final slots = buildSlots(500);
+      // Warm up widget tree / text layout before measuring 500-slot render.
+      await tester.pumpWidget(buildSlotList(slots: slots.take(10).toList()));
+      await tester.pumpAndSettle();
+
       final stopwatch = Stopwatch()..start();
 
       await tester.pumpWidget(buildSlotList(slots: slots));
