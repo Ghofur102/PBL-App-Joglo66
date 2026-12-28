@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/dashboard_service.dart';
 
 class DashboardAdminScreen extends StatefulWidget {
@@ -44,18 +44,12 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final formatRp = NumberFormat.currency(
-      locale: 'id_ID',
-      symbol: 'Rp ',
-      decimalDigits: 0,
-    );
-
-    final int todayIncome =
-        int.tryParse(_dashboardData?['today_income']?.toString() ?? '0') ?? 0;
-    final int monthlyIncome =
-        int.tryParse(_dashboardData?['monthly_income']?.toString() ?? '0') ?? 0;
+    final double todayIncome =
+        CurrencyUtil.tryParseAmount(_dashboardData?['today_income']) ?? 0;
+    final double monthlyIncome =
+        CurrencyUtil.tryParseAmount(_dashboardData?['monthly_income']) ?? 0;
     final int todaySchedulesCount =
-        int.tryParse(_dashboardData?['today_schedules']?.toString() ?? '0') ?? 0;
+        CurrencyUtil.parseIntAmount(_dashboardData?['today_schedules']);
 
     final List<dynamic> schedulesList = (_dashboardData?['schedules'] is List)
         ? (_dashboardData!['schedules'] as List)
@@ -109,7 +103,7 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
                         Expanded(
                           child: _buildStatCard(
                             title: 'Pemasukan Hari Ini',
-                            value: formatRp.format(todayIncome),
+                            value: CurrencyUtil.toRupiah(todayIncome),
                             icon: Icons.payments_rounded,
                             color: AppThemeConstants.successGreen,
                           ),
@@ -118,7 +112,7 @@ class _DashboardAdminScreenState extends State<DashboardAdminScreen> {
                         Expanded(
                           child: _buildStatCard(
                             title: 'Pemasukan Bulan Ini',
-                            value: formatRp.format(monthlyIncome),
+                            value: CurrencyUtil.toRupiah(monthlyIncome),
                             icon: Icons.account_balance_wallet_rounded,
                             color: AppThemeConstants.accentBlue,
                           ),

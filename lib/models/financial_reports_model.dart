@@ -1,3 +1,4 @@
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'fields_model.dart';
 
 class FinancialReport {
@@ -29,9 +30,9 @@ class FinancialReport {
       fkFieldId: int.tryParse(json['fk_field_id'].toString()) ?? 0,
       year: int.tryParse(json['year'].toString()) ?? 2026,
       month: int.tryParse(json['mont'].toString()) ?? int.tryParse(json['month'].toString()) ?? 1, // Mengantisipasi typo kolom 'mont' di database laravel
-      totalIncome: int.tryParse(json['total_income'].toString()) ?? 0,
-      totalExpense: int.tryParse(json['total_expense'].toString()) ?? 0,
-      netProfit: int.tryParse(json['net_profit'].toString()) ?? 0,
+      totalIncome: CurrencyUtil.parseIntAmount(json['total_income']),
+      totalExpense: CurrencyUtil.parseIntAmount(json['total_expense']),
+      netProfit: CurrencyUtil.parseIntAmount(json['net_profit']),
       generateAt: json['generate_at'] != null ? DateTime.tryParse(json['generate_at']) : null,
       field: json['field'] != null ? Field.fromJson(json['field']) : null,
     );

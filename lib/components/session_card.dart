@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/components/status_badge.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 
 class SessionCard extends StatelessWidget {
   final Map<String, dynamic> session;
@@ -11,7 +11,6 @@ class SessionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final formatRp = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
     final String statusLower = session['status'].toString().toLowerCase();
 
     final bool canModify = ['active', 'reschedule', 'waiting', 'success', 'field closure', 'closed field reschedule'].contains(statusLower);
@@ -56,7 +55,7 @@ class SessionCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(fieldName, style: const TextStyle(color: Colors.grey)),
                   const Spacer(),
-                  Text(formatRp.format(int.tryParse(session['price']?.toString() ?? '0') ?? 0), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
+                  Text(CurrencyUtil.toRupiah(CurrencyUtil.tryParseAmount(session['price']) ?? 0), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.blue)),
                 ],
               ),
               if (canModify) ...[
