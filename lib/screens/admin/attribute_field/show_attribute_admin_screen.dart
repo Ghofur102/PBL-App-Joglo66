@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/components/detail_row.dart';
 import 'package:pbl_app_joglo66/components/app_button.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/attribute_service.dart';
 
 class ShowAttributeAdminScreen extends StatefulWidget {
@@ -67,9 +67,7 @@ class _ShowAttributeAdminScreenState extends State<ShowAttributeAdminScreen> {
   }
 
   String _formatPrice(dynamic price) {
-    final format = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
-    final int value = price is int ? price : int.tryParse(price?.toString() ?? '0') ?? 0;
-    return format.format(value);
+    return CurrencyUtil.toRupiah(price);
   }
 
   @override

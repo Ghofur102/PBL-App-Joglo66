@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/components/status_badge.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/attribute_booking_service.dart';
 
 class HistoryAttributeBookingAdminScreen extends StatefulWidget {
@@ -61,7 +62,7 @@ class _HistoryAttributeBookingAdminScreenState extends State<HistoryAttributeBoo
 
       int revenue = 0;
       for (final r in list) {
-        final total = int.tryParse(r['total']?.toString() ?? '0') ?? 0;
+        final total = CurrencyUtil.parseIntAmount(r['total']);
         final status = r['status']?.toString().toLowerCase() ?? '';
         if (['dikembalikan', 'dipinjam', 'terlambat'].contains(status)) {
           revenue += total;

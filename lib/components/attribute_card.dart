@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/components/status_badge.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 
 class AttributeCard extends StatelessWidget {
   final Map<String, dynamic> item;
@@ -22,7 +23,7 @@ class AttributeCard extends StatelessWidget {
     final String name = item['name']?.toString() ?? '-';
     final String type = item['type']?.toString() ?? 'lainnya';
     final int stock = int.tryParse(item['stock']?.toString() ?? '0') ?? 0;
-    final int price = int.tryParse(item['price_hour']?.toString() ?? '0') ?? 0;
+    final int price = CurrencyUtil.parseIntAmount(item['price_hour']);
     final String status = item['status']?.toString() ?? 'active';
     final String fieldName = item['field']?['name']?.toString() ?? 'Semua Lapangan';
 

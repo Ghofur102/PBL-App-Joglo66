@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'bookings_model.dart';
 import 'payments_model.dart';
 import 'bookings_reschedule_model.dart';
@@ -38,7 +39,7 @@ class BookingDetail {
       startPlayTime: json['start_play_time'] ?? '',
       endPlayTime: json['end_play_time'] ?? '',
       playDate: json['play_date'] ?? '',
-      price: int.tryParse(json['price'].toString()) ?? 0,
+      price: CurrencyUtil.parseIntAmount(json['price']),
       status: json['status'] ?? 'waiting',
       booking: json['booking'] != null ? Booking.fromJson(json['booking']) : null,
       payments: (json['payment'] as List?)?.map((e) => Payment.fromJson(e)).toList() ?? [],

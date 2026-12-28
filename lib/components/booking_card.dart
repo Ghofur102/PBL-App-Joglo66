@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/components/status_badge.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 
 class BookingCard extends StatelessWidget {
   final Map<String, dynamic> booking;
@@ -75,10 +76,10 @@ class BookingCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final formatRp = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
 
-    final int itemPrice = int.tryParse(booking['price']?.toString() ?? '0') ?? 0;
-    final int totalPaid = int.tryParse(booking['total_paid']?.toString() ?? '0') ?? 0;
-    final int remaining = int.tryParse(booking['remaining_payment']?.toString() ?? '0') ?? 0;
-    final int refund = int.tryParse(booking['refund_amount']?.toString() ?? '0') ?? 0;
+    final int itemPrice = CurrencyUtil.parseIntAmount(booking['price']);
+    final int totalPaid = CurrencyUtil.parseIntAmount(booking['total_paid']);
+    final int remaining = CurrencyUtil.parseIntAmount(booking['remaining_payment']);
+    final int refund = CurrencyUtil.parseIntAmount(booking['refund_amount']);
     final String status = booking['status']?.toString() ?? 'Unknown';
 
     return Container(

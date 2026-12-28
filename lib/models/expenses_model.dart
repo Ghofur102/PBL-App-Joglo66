@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'fields_model.dart';
 import 'users_model.dart';
 import 'employee_salaries_model.dart';
@@ -8,6 +9,7 @@ class Expense {
   final int fkUserId;
   final String category;
   final int amount;
+  final bool isAmountValid;
   final String expenseDate;
   final String proofPhoto;
   final DateTime? generateAt;
@@ -22,6 +24,7 @@ class Expense {
     required this.fkUserId,
     required this.category,
     required this.amount,
+    this.isAmountValid = true,
     required this.expenseDate,
     required this.proofPhoto,
     this.generateAt,
@@ -31,12 +34,14 @@ class Expense {
   });
 
   factory Expense.fromJson(Map<String, dynamic> json) {
+    final double? parsedAmount = CurrencyUtil.tryParseAmount(json['amount']);
     return Expense(
       id: int.tryParse(json['id'].toString()) ?? 0,
       fkFieldId: int.tryParse(json['fk_field_id'].toString()) ?? 0,
       fkUserId: int.tryParse(json['fk_user_id'].toString()) ?? 0,
       category: json['category'] ?? '',
-      amount: int.tryParse(json['amount'].toString()) ?? 0,
+      amount: parsedAmount != null ? parsedAmount.round() : 0,
+      isAmountValid: parsedAmount != null,
       expenseDate: json['expense_date'] ?? '',
       proofPhoto: json['proof_photo'] ?? '',
       generateAt: json['generate_at'] != null ? DateTime.tryParse(json['generate_at']) : null,

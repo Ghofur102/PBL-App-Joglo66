@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'fields_model.dart';
 
 class FieldPrice {
@@ -26,7 +27,7 @@ class FieldPrice {
       startTime: json['start_time'] ?? '',
       endTime: json['end_time'] ?? '',
       dayType: json['day_type'] ?? '',
-      price: int.tryParse(json['price'].toString()) ?? 0,
+      price: CurrencyUtil.parseIntAmount(json['price']),
       field: json['field'] != null ? Field.fromJson(json['field']) : null,
     );
   }

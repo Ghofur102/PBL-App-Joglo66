@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'fields_model.dart';
 
 class Attribute {
@@ -28,7 +29,7 @@ class Attribute {
       name: json['name'] ?? '',
       type: json['type'] ?? '',
       stock: int.tryParse(json['stock'].toString()) ?? 0,
-      priceHour: int.tryParse(json['price_hour'].toString()) ?? 0,
+      priceHour: CurrencyUtil.parseIntAmount(json['price_hour']),
       status: json['status'] ?? 'active',
       field: json['field'] != null ? Field.fromJson(json['field']) : null,
     );

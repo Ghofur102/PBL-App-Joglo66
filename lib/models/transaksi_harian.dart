@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'payments_model.dart';
 
 class TransaksiHarian {
@@ -27,7 +28,7 @@ class TransaksiHarian {
       namaCustomer: json['team_name']?.toString() ?? json['booking']?['team_name']?.toString() ?? '-',
       jenisTransaksi: json['payment_type']?.toString() ?? '-',
       status: json['status']?.toString() ?? 'pending',
-      nominal: int.tryParse(json['amount'].toString()) ?? 0,
+      nominal: CurrencyUtil.parseIntAmount(json['amount']),
       waktu: json['paid_at'] != null ? DateTime.tryParse(json['paid_at'].toString()) : null,
       referenceId: json['reference_id']?.toString(),
       fieldName: json['field_name']?.toString() ?? json['booking']?['field']?['name']?.toString() ?? '-',

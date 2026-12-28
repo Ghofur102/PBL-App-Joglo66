@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/components/app_button.dart';
 import 'package:pbl_app_joglo66/components/status_badge.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/attribute_booking_service.dart';
 import 'package:pbl_app_joglo66/services/attribute_service.dart';
 import 'package:pbl_app_joglo66/services/booking_service.dart';
@@ -246,7 +247,7 @@ class _BookingDetailsAdminScreenState extends State<BookingDetailsAdminScreen> {
                 );
 
                 if (!mounted) return;
-                final int addedPrice = int.tryParse(result['additional_price']?.toString() ?? '0') ?? 0;
+                final int addedPrice = CurrencyUtil.parseIntAmount(result['additional_price']);
 
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -345,7 +346,7 @@ class _BookingDetailsAdminScreenState extends State<BookingDetailsAdminScreen> {
               (a) => a['id'] == selectedAttributeId,
               orElse: () => availableAttributes.first,
             );
-            final int priceHour = int.tryParse(selectedAttr['price_hour']?.toString() ?? '0') ?? 0;
+            final int priceHour = CurrencyUtil.parseIntAmount(selectedAttr['price_hour']);
             final int stock = int.tryParse(selectedAttr['stock']?.toString() ?? '0') ?? 1;
             final int totalCost = priceHour * quantity * durationHours;
             final formatRpModal = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp ', decimalDigits: 0);
@@ -654,7 +655,7 @@ class _BookingDetailsAdminScreenState extends State<BookingDetailsAdminScreen> {
     NumberFormat formatRp,
   ) {
     final int remainingPayment =
-        int.tryParse(session['remaining_payment']?.toString() ?? '0') ?? 0;
+        CurrencyUtil.parseIntAmount(session['remaining_payment']);
     final bool isLunas = remainingPayment <= 0;
     final String opStatus = (session['status'] ?? 'WAITING')
         .toString()
@@ -765,7 +766,7 @@ class _BookingDetailsAdminScreenState extends State<BookingDetailsAdminScreen> {
                         children: [
                           Text(
                             formatRp.format(
-                              int.tryParse(session['price']?.toString() ?? '0') ?? 0,
+                              CurrencyUtil.parseIntAmount(session['price']),
                             ),
                             style: const TextStyle(
                               fontWeight: FontWeight.bold,
@@ -902,7 +903,7 @@ class _BookingDetailsAdminScreenState extends State<BookingDetailsAdminScreen> {
                       final String itemName = item['attribute']?['name']?.toString() ?? 'Atribut';
                       final String status = item['status']?.toString() ?? 'dipinjam';
                       final int qty = int.tryParse(item['quantity']?.toString() ?? '1') ?? 1;
-                      final int total = int.tryParse(item['total']?.toString() ?? '0') ?? 0;
+                      final int total = CurrencyUtil.parseIntAmount(item['total']);
                       final int rentalId = int.tryParse(item['id']?.toString() ?? '0') ?? 0;
                       final bool canReturn = ['dipinjam', 'terlambat'].contains(status.toLowerCase());
 
@@ -1040,13 +1041,13 @@ class _BookingDetailsAdminScreenState extends State<BookingDetailsAdminScreen> {
           _buildInfoItem(
             'Total Tagihan',
             formatRp.format(
-              int.tryParse(payment['total_price']?.toString() ?? '0') ?? 0,
+              CurrencyUtil.parseIntAmount(payment['total_price']),
             ),
           ),
           _buildInfoItem(
             'Total Dibayar',
             formatRp.format(
-              int.tryParse(payment['total_paid']?.toString() ?? '0') ?? 0,
+              CurrencyUtil.parseIntAmount(payment['total_paid']),
             ),
           ),
           _buildInfoItem(

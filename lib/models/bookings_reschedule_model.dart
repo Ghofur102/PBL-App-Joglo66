@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'booking_details_model.dart';
 import 'field_closures_model.dart';
 
@@ -46,7 +47,7 @@ class BookingReschedule {
       newPlayDate: json['new_play_date'],
       newStartPlayTime: json['new_start_play_time'],
       newEndPlayTime: json['new_end_play_time'],
-      newPrice: json['new_price'] != null ? int.tryParse(json['new_price'].toString()) : null,
+      newPrice: json['new_price'] != null ? CurrencyUtil.tryParseAmount(json['new_price'])?.round() : null,
       statusRefund: json['status_refund'] ?? 'none',
       reason: json['reason'] ?? '',
       approvalStatus: json['approval_status'] ?? 'approved',
