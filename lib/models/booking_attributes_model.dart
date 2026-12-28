@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'bookings_model.dart';
 import 'attributes_model.dart';
 
@@ -41,8 +42,8 @@ class BookingAttribute {
       fkBookingId: int.tryParse(json['fk_booking_id'].toString()) ?? 0,
       fkAttributeId: int.tryParse(json['fk_attribute_id'].toString()) ?? 0,
       quantity: int.tryParse(json['quantity'].toString()) ?? 0,
-      price: int.tryParse(json['price'].toString()) ?? 0,
-      total: int.tryParse(json['total'].toString()) ?? 0,
+      price: CurrencyUtil.parseIntAmount(json['price']),
+      total: CurrencyUtil.parseIntAmount(json['total']),
       transactionDate: json['transaction_date'] ?? '',
       status: json['status'] ?? 'pending',
       customerName: json['customer_name'] ?? '',

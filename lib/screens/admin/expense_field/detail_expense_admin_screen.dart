@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/components/detail_row.dart';
 import 'package:pbl_app_joglo66/components/app_button.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/expense_service.dart';
 
 class DetailExpenseAdminScreen extends StatefulWidget {
@@ -73,8 +74,8 @@ class _DetailExpenseAdminScreenState extends State<DetailExpenseAdminScreen> {
   @override
   Widget build(BuildContext context) {
     final int qty = int.tryParse(_currentData['quantity']?.toString() ?? '1') ?? 1;
-    final int unitPrice = int.tryParse(_currentData['unit_price']?.toString() ?? '0') ?? 0;
-    final int amount = int.tryParse(_currentData['amount']?.toString() ?? '0') ?? (qty * unitPrice);
+    final int unitPrice = CurrencyUtil.parseIntAmount(_currentData['unit_price']);
+    final int amount = CurrencyUtil.tryParseAmount(_currentData['amount'])?.round() ?? (qty * unitPrice);
 
     final String? imageUrl = _currentData['image'] ?? _currentData['proof_photo'];
     final bool hasImage = imageUrl != null && imageUrl.isNotEmpty;

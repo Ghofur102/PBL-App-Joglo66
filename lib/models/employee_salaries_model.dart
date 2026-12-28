@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'employees_model.dart';
 import 'expenses_model.dart';
 
@@ -36,12 +37,12 @@ class EmployeeSalary {
       id: int.tryParse(json['id'].toString()) ?? 0,
       fkEmployeeId: int.tryParse(json['fk_employee_id'].toString()) ?? 0,
       fkExpenseId: int.tryParse(json['fk_expense_id'].toString()) ?? 0,
-      amountPaid: int.tryParse(json['amount_paid'].toString()) ?? 0,
+      amountPaid: CurrencyUtil.parseIntAmount(json['amount_paid']),
       periodMonth: int.tryParse(json['period_month'].toString()) ?? 1,
       periodYear: int.tryParse(json['period_year'].toString()) ?? 2026,
       paymentDate: json['payment_date'] ?? '',
-      bonus: int.tryParse(json['bonus'].toString()) ?? 0,
-      deduction: int.tryParse(json['deduction'].toString()) ?? 0,
+      bonus: CurrencyUtil.parseIntAmount(json['bonus']),
+      deduction: CurrencyUtil.parseIntAmount(json['deduction']),
       notes: json['notes'] ?? '',
       employee: json['employee'] != null ? Employee.fromJson(json['employee']) : null,
       expense: json['expense'] != null ? Expense.fromJson(json['expense']) : null,

@@ -6,6 +6,7 @@ import 'package:pbl_app_joglo66/components/app_input_field.dart';
 import 'package:pbl_app_joglo66/components/app_button.dart';
 import 'package:pbl_app_joglo66/components/tab_button.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/booking_service.dart';
 import 'package:pbl_app_joglo66/services/field_service.dart';
 
@@ -70,8 +71,8 @@ class _ChangeBookingAdminScreenState extends State<ChangeBookingAdminScreen> {
       final sessionData = sessions.firstWhere((s) => s['id'].toString() == widget.bookingId) as Map<String, dynamic>;
 
       _status = sessionData['status'] ?? 'Unknown';
-      _totalPaid = int.tryParse(sessionData['total_paid']?.toString() ?? '0') ?? 0;
-      _remainingPayment = int.tryParse(sessionData['remaining_payment']?.toString() ?? '0') ?? 0;
+      _totalPaid = CurrencyUtil.parseIntAmount(sessionData['total_paid']);
+      _remainingPayment = CurrencyUtil.parseIntAmount(sessionData['remaining_payment']);
       _fieldId = int.tryParse(data['field_info']?['id']?.toString() ?? '0') ?? 0;
 
       try {
@@ -348,7 +349,7 @@ class _ChangeBookingAdminScreenState extends State<ChangeBookingAdminScreen> {
                 final slot = filteredSlots[idx];
                 final bool isAvailable = slot['is_available'] ?? true;
                 final bool isSelected = _selectedNewStartTime == slot['start'];
-                final int price = int.tryParse(slot['price']?.toString() ?? '0') ?? 0;
+                final int price = CurrencyUtil.parseIntAmount(slot['price']);
 
                 return ListTile(
                   title: Text('${slot['start'].toString().substring(0,5)} - ${slot['end'].toString().substring(0,5)}'),

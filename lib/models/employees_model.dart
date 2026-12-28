@@ -1,3 +1,4 @@
+import '../core/utils/currency_util.dart';
 import 'users_model.dart';
 import 'employee_salaries_model.dart';
 
@@ -37,7 +38,7 @@ class Employee {
       phoneNumber: json['phone_number'] ?? '',
       address: json['address'] ?? '',
       position: json['position'] ?? '',
-      baseSalary: int.tryParse(json['base_salary'].toString()) ?? 0,
+      baseSalary: CurrencyUtil.parseIntAmount(json['base_salary']),
       joinDate: json['join_date'] ?? '',
       status: json['status'] ?? 'active',
       user: json['user'] != null ? User.fromJson(json['user']) : null,

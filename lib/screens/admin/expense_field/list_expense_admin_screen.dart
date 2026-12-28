@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/expense_service.dart';
 
 class ListExpenseAdminScreen extends StatefulWidget {
@@ -48,8 +49,8 @@ class _ListExpenseAdminScreenState extends State<ListExpenseAdminScreen> {
   int _calculateTotal() {
     return _expenses.fold(0, (sum, item) {
       final int qty = int.tryParse(item['quantity']?.toString() ?? '1') ?? 1;
-      final int unitPrice = int.tryParse(item['unit_price']?.toString() ?? '0') ?? 0;
-      final int amount = int.tryParse(item['amount']?.toString() ?? '0') ?? (qty * unitPrice);
+      final int unitPrice = CurrencyUtil.parseIntAmount(item['unit_price']);
+      final int amount = CurrencyUtil.tryParseAmount(item['amount'])?.round() ?? (qty * unitPrice);
       return sum + amount;
     });
   }
@@ -95,8 +96,8 @@ class _ListExpenseAdminScreenState extends State<ListExpenseAdminScreen> {
                         itemBuilder: (context, i) {
                           final item = _expenses[i];
                           final int qty = int.tryParse(item['quantity']?.toString() ?? '1') ?? 1;
-                          final int unitPrice = int.tryParse(item['unit_price']?.toString() ?? '0') ?? 0;
-                          final int total = int.tryParse(item['amount']?.toString() ?? '0') ?? (qty * unitPrice);
+                          final int unitPrice = CurrencyUtil.parseIntAmount(item['unit_price']);
+                          final int total = CurrencyUtil.tryParseAmount(item['amount'])?.round() ?? (qty * unitPrice);
                           final String title = item['name'] ?? item['title'] ?? item['category'] ?? '-';
 
                           return Card(

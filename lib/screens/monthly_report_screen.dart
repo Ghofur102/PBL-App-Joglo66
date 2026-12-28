@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:pbl_app_joglo66/constants/api_endpoints.dart';
 import 'package:pbl_app_joglo66/constants/app_theme_constants.dart';
+import 'package:pbl_app_joglo66/core/utils/currency_util.dart';
 import 'package:pbl_app_joglo66/services/api_client.dart';
 
 class MonthlyReportScreen extends StatefulWidget {
@@ -815,7 +816,7 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
                 0,
                 (sum, transaction) => sum + _transactionAmount(transaction),
               )
-        : int.tryParse(summary['gross_income']?.toString() ?? '0') ?? 0;
+        : CurrencyUtil.parseIntAmount(summary['gross_income']);
     final totalRefund = hasLocalFilters
         ? filteredTransactions
               .where(_isRefund)
@@ -823,10 +824,10 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
                 0,
                 (sum, transaction) => sum + _transactionAmount(transaction),
               )
-        : int.tryParse(summary['total_refund']?.toString() ?? '0') ?? 0;
+        : CurrencyUtil.parseIntAmount(summary['total_refund']);
     final netIncome = hasLocalFilters
         ? grossIncome - totalRefund
-        : int.tryParse(summary['net_income']?.toString() ?? '0') ?? 0;
+        : CurrencyUtil.parseIntAmount(summary['net_income']);
     final totalExpense = hasLocalFilters
         ? filteredTransactions
               .where(_isExpense)
@@ -834,10 +835,10 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
                 0,
                 (sum, transaction) => sum + _transactionAmount(transaction),
               )
-        : int.tryParse(summary['total_expense']?.toString() ?? '0') ?? 0;
+        : CurrencyUtil.parseIntAmount(summary['total_expense']);
     final netProfit = hasLocalFilters
         ? netIncome - totalExpense
-        : int.tryParse(summary['net_profit']?.toString() ?? '0') ?? 0;
+        : CurrencyUtil.parseIntAmount(summary['net_profit']);
 
     return RefreshIndicator(
       onRefresh: _fetchReport,
@@ -941,7 +942,7 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
   }
 
   int _transactionAmount(Map<String, dynamic> transaction) {
-    return int.tryParse(transaction['amount']?.toString() ?? '0') ?? 0;
+    return CurrencyUtil.parseIntAmount(transaction['amount']);
   }
 
   Widget _buildSummaryCard(
@@ -1212,7 +1213,7 @@ class _MonthlyReportScreenState extends State<MonthlyReportScreen> {
     final bool isRefund = type == 'refund' || tx['payment_type'] == 'refund';
     final bool isExpense = type == 'expense';
 
-    final int amount = int.tryParse(tx['amount']?.toString() ?? '0') ?? 0;
+    final int amount = CurrencyUtil.parseIntAmount(tx['amount']);
     final String title =
         tx['title']?.toString() ?? tx['category']?.toString() ?? '-';
     final String date = tx['date']?.toString() ?? '-';
