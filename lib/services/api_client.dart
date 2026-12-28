@@ -1,17 +1,16 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 class ApiClient {
-  static const int _timeoutSeconds = 30;
-  static VoidCallback? onUnauthorized;
+  static const Duration requestTimeout = Duration(seconds: 30);
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
+  static Future<void> Function()? onUnauthorized;
 
   static Future<Map<String, String>> getHeaders(
     Map<String, String>? customHeaders, {
     bool includeJsonContentType = true,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token') ?? '';
+    final token = await _secureStorage.read(key: 'auth_token') ?? '';
 
     final headers = <String, String>{
       'Accept': 'application/json',
@@ -31,15 +30,15 @@ class ApiClient {
 
   static Future<http.Response> get(Uri url, {Map<String, String>? headers}) async {
     final mergedHeaders = await getHeaders(headers);
-    final response = await http.get(url, headers: mergedHeaders).timeout(const Duration(seconds: _timeoutSeconds));
-    _interceptUnauthorized(response.statusCode);
+    final response = await http.get(url, headers: mergedHeaders).timeout(requestTimeout);
+    await _interceptUnauthorized(response.statusCode);
     return response;
   }
 
   static Future<http.Response> post(Uri url, {Map<String, String>? headers, Object? body}) async {
     final mergedHeaders = await getHeaders(headers);
-    final response = await http.post(url, headers: mergedHeaders, body: body).timeout(const Duration(seconds: _timeoutSeconds));
-    _interceptUnauthorized(response.statusCode);
+    final response = await http.post(url, headers: mergedHeaders, body: body).timeout(requestTimeout);
+    await _interceptUnauthorized(response.statusCode);
     return response;
   }
 
@@ -50,15 +49,15 @@ class ApiClient {
     );
     request.headers.addAll(mergedHeaders);
 
-    final streamedResponse = await request.send().timeout(const Duration(seconds: _timeoutSeconds));
+    final streamedResponse = await request.send().timeout(requestTimeout);
     final response = await http.Response.fromStream(streamedResponse);
-    _interceptUnauthorized(response.statusCode);
+    await _interceptUnauthorized(response.statusCode);
     return response;
   }
 
-  static void _interceptUnauthorized(int statusCode) {
+  static Future<void> _interceptUnauthorized(int statusCode) async {
     if (statusCode == 401) {
-      onUnauthorized?.call();
+      await onUnauthorized?.call();
       throw const FormatException('Sesi Anda telah habis (401). Silakan login kembali.');
     }
   }

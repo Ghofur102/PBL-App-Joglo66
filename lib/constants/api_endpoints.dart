@@ -1,7 +1,19 @@
-import 'package:flutter_dotenv/flutter_dotenv.dart';
-
 class ApiEndpoints {
-  static String get baseUrl => dotenv.env['API_BASE_URL'] ?? '';
+  static const String _configuredBaseUrl =
+      String.fromEnvironment('API_BASE_URL');
+
+  static String get baseUrl {
+    final configuredUrl = _configuredBaseUrl.trim();
+    if (configuredUrl.isEmpty) {
+      throw StateError(
+        'API_BASE_URL belum ditentukan. Jalankan dengan '
+        '--dart-define=API_BASE_URL=<alamat-api>.',
+      );
+    }
+    return configuredUrl.endsWith('/')
+        ? configuredUrl.substring(0, configuredUrl.length - 1)
+        : configuredUrl;
+  }
 
   static String get login => '$baseUrl/api/login';
   static String get logout => '$baseUrl/api/admin/logout';
