@@ -28,13 +28,13 @@ class _FakeHttpHeaders implements HttpHeaders {
 
   @override
   void add(String name, Object value, {bool preserveHeaderCase = false}) {
-    final key = preserveHeaderCase ? name : name.toLowerCase();
+    final key = name.toLowerCase();
     _map.putIfAbsent(key, () => []).add(value.toString());
   }
 
   @override
   void set(String name, Object value, {bool preserveHeaderCase = false}) {
-    final key = preserveHeaderCase ? name : name.toLowerCase();
+    final key = name.toLowerCase();
     _map[key] = [value.toString()];
   }
 

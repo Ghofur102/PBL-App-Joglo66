@@ -172,6 +172,7 @@ class _FormEditFieldAdminScreenState extends State<FormEditFieldAdminScreen> {
         });
       }
     } catch (_) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Gagal membuka galeri.'),

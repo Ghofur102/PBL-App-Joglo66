@@ -65,19 +65,21 @@ class _SalaryFormTreasurerScreenState extends State<SalaryFormTreasurerScreen> {
         _selectedMonth,
         _selectedYear,
       );
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(message), backgroundColor: Colors.green),
         );
+      }
       await _fetchData();
     } catch (e) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString()),
             backgroundColor: AppThemeConstants.errorRed,
           ),
         );
+      }
     } finally {
       if (mounted) setState(() => _isSyncing = false);
     }

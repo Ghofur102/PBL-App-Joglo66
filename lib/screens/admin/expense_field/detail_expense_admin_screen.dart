@@ -132,7 +132,7 @@ class _DetailExpenseAdminScreenState extends State<DetailExpenseAdminScreen> {
                           '/admin/edit-expense-field',
                           extra: _currentData,
                         );
-                        if (updated == true && mounted) {
+                        if (updated == true && context.mounted) {
                           context.pop(true);
                         }
                       },

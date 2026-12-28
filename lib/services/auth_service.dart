@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:pbl_app_joglo66/constants/api_endpoints.dart';
 
 class AuthService extends ChangeNotifier {
@@ -15,8 +14,6 @@ class AuthService extends ChangeNotifier {
   String get role => _role;
   String? get token => _token;
   int? get userId => _userId;
-
-  String get _baseUrl => dotenv.env['API_BASE_URL']!;
 
   Future<void> checkLoginStatus() async {
     final prefs = await SharedPreferences.getInstance();
